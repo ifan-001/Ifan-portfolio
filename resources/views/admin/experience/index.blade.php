@@ -27,7 +27,7 @@
             <div class="form-grid-2">
                 <div class="form-group">
                     <label for="period" class="form-label">Period / Duration *</label>
-                    <input type="text" id="period" name="period" class="form-control" required placeholder="Present or 20 June 2026 — Present">
+                    <input type="text" id="period" name="period" class="form-control" required placeholder="Present or July 2026 — Present">
                 </div>
 
                 <div class="form-group">

@@ -11,7 +11,7 @@ This portfolio represents the authentic career, production software development 
 
 It prominently showcases:
 1. **Flagship Project — DoctorQR**: An independently engineered doctor-centric digital practice SaaS platform featuring QR prescription booking, serial management, payment state tracking, transactional SMS, and WebRTC video consultations with Picture-in-Picture (PIP) via Agora RTC.
-2. **Professional Experience**: Continuous company tenure at APPIFLY BD LIMITED advancing from Software Development Intern (June 2026 – August 2026) to Junior Software Engineer.
+2. **Professional Experience**: Continuous company tenure at APPIFLY BD LIMITED advancing from Software Development Intern (July 2026 – September 2026) to Junior Software Engineer; shipped DoctorQR (https://doctor-qr.appiflybd.com) and Newsifly (https://newsifly.appiflybd.com), and currently building Quizifly.
 3. **Academic & Research Portfolio**: Real university systems spanning mobile development (React Native C2C app), desktop software (C++ & MySQL rental solution), and deep learning computer vision (automated cell nuclei segmentation capstone).
 
 ---

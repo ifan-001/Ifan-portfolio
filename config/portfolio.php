@@ -22,7 +22,7 @@ return [
         'short_bio' => "I'm Hasnain Al Ifan, a Junior Software Engineer at APPIFLY BD LIMITED and a final-year Computer Science and Engineering student at BUBT. I work on practical web applications, with hands-on experience in Laravel, PHP, database-driven systems, application workflows, integrations, testing, and debugging. My academic projects have also given me experience with mobile development, full-stack applications, and AI-based computer vision.",
         'detailed_bio' => [
             "I'm a final-year Computer Science and Engineering student at Bangladesh University of Business and Technology (BUBT) and a Junior Software Engineer at APPIFLY BD LIMITED in Dhaka.",
-            "My professional work focuses on web application development. I have independently developed DoctorQR, a doctor-focused digital practice platform that brings together appointment-related workflows, payment status management, queue handling, SMS notifications, video consultation, and digital prescriptions based on requirements communicated by the company.",
+            "My professional work focuses on web application development. I have independently developed DoctorQR, a doctor-focused digital practice platform that brings together appointment-related workflows, payment status management, queue handling, SMS notifications, video consultation, and digital prescriptions based on requirements communicated by the company. DoctorQR (doctor-qr.appiflybd.com) and Newsifly (newsifly.appiflybd.com) are now live, and I am currently building Quizifly, a real-time quiz platform with a Flutter app.",
             "I enjoy understanding how complete applications work—from database schema and backend application logic to user-facing interfaces and third-party integrations. My work consistently involves developing features, testing workflows, debugging edge cases, and ensuring smooth user interactions.",
             "Through university and academic projects, I have also explored desktop software in C++, e-commerce web applications, React Native mobile apps, and deep learning for biomedical image analysis. I am committed to solidifying my software engineering fundamentals while building dependable software that solves tangible problems."
         ],
@@ -112,20 +112,20 @@ return [
             'roles' => [
                 [
                     'designation' => 'Junior Software Engineer',
-                    'period' => 'Present',
+                    'period' => 'October 2026 — Present',
                     'type' => 'Full-time',
                     'current' => true,
                     'summary' => 'Developing web-based software applications and implementing practical application workflows, third-party integrations, and user-facing features.',
                 ],
                 [
                     'designation' => 'Software Development Intern',
-                    'period' => '20 June 2026 — 20 August 2026',
+                    'period' => 'July 2026 — September 2026',
                     'type' => 'Internship',
                     'current' => false,
                     'summary' => 'Contributed to internal web application modules and Laravel systems including Employee Management System and foundational backend workflows.',
                 ],
             ],
-            'timeline_label' => '20 June 2026 — Present',
+            'timeline_label' => 'July 2026 — Present',
             'highlights' => [
                 'Independently developed the DoctorQR digital practice web application from requirements provided by the company.',
                 'Engineered backend logic, database schemas, and Blade frontend interfaces in PHP and Laravel.',
@@ -211,6 +211,47 @@ return [
                 'Implemented Agora RTC token generation and integrated real-time video interface with picture-in-picture bubble handling.',
                 'Created responsive Blade templates for doctor public landing pages, patient booking steps, and doctor operational dashboards.',
                 'Tested end-to-end appointment workflows, resolved XSS vulnerabilities, implemented CSP headers, and optimized page load speed.',
+            ],
+        ],
+
+        // Current Professional Project
+        [
+            'id' => 'quizifly',
+            'title' => 'Quizifly — Real-Time Quiz & Trivia Platform',
+            'slug' => 'quizifly',
+            'category' => 'professional',
+            'category_label' => 'Professional Web + Mobile Application / SaaS',
+            'featured' => true,
+            'summary' => 'A quiz and trivia platform with a website, an admin panel and a Flutter mobile app from one install. Players answer questions by level, play a daily quiz, battle each other live, join timed contests and exams, generate their own quiz on any topic with AI, earn coins and badges, and climb leaderboards.',
+            'role' => 'Software Engineer (current project)',
+            'context' => 'Being built at APPIFLY BD LIMITED since November 2026.',
+            'live_url' => null,
+            'repo_url' => null,
+            'tech_stack' => [
+                'PHP 8.4',
+                'Laravel 13',
+                'Livewire',
+                'MySQL / MariaDB',
+                'Laravel Reverb (WebSockets)',
+                'Laravel Sanctum REST API',
+                'OpenAPI',
+                'Flutter',
+                'Dart',
+                'PWA',
+            ],
+            'key_features' => [
+                'Live player battles over Laravel Reverb, with entry fees held and settled safely',
+                'Timed contests with prizes by rank, and exams with one timer per player and a results release date',
+                'AI quiz generation on any topic, with coins held first and returned if the AI cannot deliver',
+                'Coin wallet with an append-only ledger, a coin store, badges, streaks and daily, weekly and all-time leaderboards',
+                '117-endpoint REST API with OpenAPI documentation for the Flutter app',
+                'Admin panel with roles and permissions, mandatory 2-step sign-in and a question bank with CSV/XLSX import',
+                '12 interface languages, PWA install and 143 automated test files',
+            ],
+            'contribution_details' => [
+                'Building the Laravel 13 backend, admin panel and REST API that the Flutter app uses.',
+                'Implementing real-time battles, contests, exams, the coin ledger and the AI quiz flow.',
+                'Writing automated tests alongside each feature slice.',
             ],
         ],
 
