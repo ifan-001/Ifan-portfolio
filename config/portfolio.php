@@ -127,6 +127,8 @@ return [
             ],
             'timeline_label' => 'July 2026 — Present',
             'highlights' => [
+                'Current project, Quizifly: Building a Laravel 13 and Flutter quiz platform with live battles over Laravel Reverb, timed contests and exams, AI quiz generation and a coin wallet.',
+                'Live products: Shipped DoctorQR (doctor-qr.appiflybd.com) and Newsifly (newsifly.appiflybd.com).',
                 'DoctorQR platform: Independently built the digital practice web application from requirements provided by the company.',
                 'Backend and interface: Designed the database schemas and wrote the backend logic and Blade screens in PHP and Laravel.',
                 'Video consultation: Built real-time video consultations with Agora RTC tokens and WebRTC, including custom picture-in-picture.',
