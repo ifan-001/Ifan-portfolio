@@ -57,7 +57,7 @@
             </div>
 
             <div class="form-group">
-                <label for="highlights_text" class="form-label">Key Highlights / Achievements (One per line)</label>
+                <label for="highlights_text" class="form-label">Key Highlights / Achievements (one per line, e.g. Video consultation: Built real-time calls with Agora)</label>
                 <textarea id="highlights_text" name="highlights_text" class="form-control" rows="4" placeholder="Independently developed DoctorQR platform&#10;Implemented Agora RTC video calling&#10;Integrated Alpha SMS gateway"></textarea>
             </div>
 

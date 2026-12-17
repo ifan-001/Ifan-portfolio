@@ -1,36 +1,34 @@
 @if(!empty($portfolio['blog_posts']) && count($portfolio['blog_posts']) > 0)
-<section class="section section-alt pb-blog" id="blog">
-    <div class="container">
-        <div class="pp-section-head pb-head reveal">
-            <div>
-                <span class="pp-eyebrow"><span class="pp-eyebrow-line"></span>Writing</span>
-                <div class="pp-head-row">
-                    <h2 class="pp-title">Engineering notes</h2>
-                    @auth
-                        <button type="button" class="admin-edit-trigger" onclick="openAddBlogModal()" title="Write a new post">+ New article</button>
-                    @endauth
-                </div>
+<section class="section section-alt sx" id="blog">
+    <div class="container sx-grid">
+        <div class="pp-section-head reveal">
+            <div class="pp-head-row">
+                <h2 class="pp-title">Engineering notes</h2>
+                @auth
+                    <button type="button" class="admin-edit-trigger" onclick="openAddBlogModal()" title="Write a new post">+ New article</button>
+                @endauth
             </div>
-            <a href="{{ route('blog.index') }}" class="pp-btn">All articles →</a>
+            <a href="{{ route('blog.index') }}" class="pp-btn">All articles</a>
         </div>
 
-        <div class="pb-grid">
-            @foreach($portfolio['blog_posts'] as $i => $post)
-                <article class="pb-card reveal" style="--reveal-delay: {{ $i * 80 }}ms">
-                    <div class="pb-meta">
-                        @foreach(array_slice($post->tags ?? [], 0, 2) as $tag)<span>{{ $tag }}</span>@endforeach
+        <div class="sx-body">
+            <div class="sx-panel sx-rows reveal">
+                @foreach($portfolio['blog_posts'] as $post)
+                    <article class="sx-row">
+                        <div class="sx-when">{{ $post->published_at ? $post->published_at->format('M d, Y') : '' }}<small>{{ $post->read_time }} min read</small></div>
+                        <div class="sx-what">
+                            <h3><a href="{{ route('blog.show', $post->slug) }}">{{ $post->title }}</a></h3>
+                            <p>{{ $post->excerpt }}</p>
+                            @if(!empty($post->tags))
+                                <ul class="sx-meta">@foreach(array_slice($post->tags, 0, 3) as $tag)<li>{{ $tag }}</li>@endforeach</ul>
+                            @endif
+                        </div>
                         @auth
                             <button type="button" class="admin-btn-mini" onclick="openEditBlogModal({{ $post->id }}, @js($post->title), @js($post->slug), @js(implode(', ', $post->tags ?? [])), @js($post->status), @js($post->excerpt ?? ''), @js($post->content))">✎</button>
                         @endauth
-                    </div>
-                    <h3><a href="{{ route('blog.show', $post->slug) }}">{{ $post->title }}</a></h3>
-                    <p>{{ $post->excerpt }}</p>
-                    <div class="pb-foot">
-                        <span>{{ $post->published_at ? $post->published_at->format('M d, Y') : '' }} · {{ $post->read_time }} min read</span>
-                        <a href="{{ route('blog.show', $post->slug) }}" aria-label="Read {{ $post->title }}">Read →</a>
-                    </div>
-                </article>
-            @endforeach
+                    </article>
+                @endforeach
+            </div>
         </div>
     </div>
 </section>

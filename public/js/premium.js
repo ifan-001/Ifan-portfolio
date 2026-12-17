@@ -78,6 +78,79 @@
     setTimeout(tick, 2200);
   }
 
+  /* ---------------- Hero particle network ---------------- */
+  function initNetwork() {
+    var canvas = $('#ph-net');
+    if (!canvas || reduceMotion || !canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var pts = [], w = 0, h = 0, running = true, raf = null;
+    var mouse = { x: -9999, y: -9999 };
+
+    function resize() {
+      var r = canvas.getBoundingClientRect();
+      w = r.width; h = r.height;
+      canvas.width = w * dpr; canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      var count = Math.min(70, Math.floor((w * h) / 16000));
+      pts = [];
+      for (var i = 0; i < count; i++) {
+        pts.push({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35 });
+      }
+    }
+    function color(a) {
+      var bright = document.documentElement.getAttribute('data-theme') === 'bright';
+      return bright ? 'rgba(37, 99, 235,' + a + ')' : 'rgba(96, 165, 250,' + a + ')';
+    }
+    function frame() {
+      if (!running) return;
+      ctx.clearRect(0, 0, w, h);
+      for (var i = 0; i < pts.length; i++) {
+        var p = pts[i];
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < 0 || p.x > w) p.vx *= -1;
+        if (p.y < 0 || p.y > h) p.vy *= -1;
+        for (var j = i + 1; j < pts.length; j++) {
+          var q = pts[j], dx = p.x - q.x, dy = p.y - q.y, d = dx * dx + dy * dy;
+          if (d < 15000) {
+            ctx.strokeStyle = color(0.18 * (1 - d / 15000));
+            ctx.lineWidth = 1;
+            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
+          }
+        }
+        var mdx = p.x - mouse.x, mdy = p.y - mouse.y, md = mdx * mdx + mdy * mdy;
+        if (md < 22000) {
+          ctx.strokeStyle = color(0.35 * (1 - md / 22000));
+          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
+        }
+        ctx.fillStyle = color(0.55);
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.4, 0, Math.PI * 2); ctx.fill();
+      }
+      raf = requestAnimationFrame(frame);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    canvas.parentElement.addEventListener('mousemove', function (e) {
+      var r = canvas.getBoundingClientRect();
+      mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+    });
+    canvas.parentElement.addEventListener('mouseleave', function () { mouse.x = mouse.y = -9999; });
+    // Pause when hero is off screen or tab hidden
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        running = entries[0].isIntersecting && !document.hidden;
+        if (running && !raf) frame();
+        if (!running && raf) { cancelAnimationFrame(raf); raf = null; }
+      }).observe(canvas);
+    }
+    document.addEventListener('visibilitychange', function () {
+      running = !document.hidden;
+      if (running && !raf) frame();
+      if (!running && raf) { cancelAnimationFrame(raf); raf = null; }
+    });
+    frame();
+  }
+
   /* ---------------- Count-up stats ---------------- */
   function initCounters() {
     var els = $$('[data-count]');
@@ -125,6 +198,25 @@
     }, 4500);
   }
 
+  /* ---------------- Hero code card types itself once ---------------- */
+  function initCodeCard() {
+    var pre = $('.ph-code pre');
+    if (!pre || reduceMotion || !pre.offsetParent) return;
+    var walker = document.createTreeWalker(pre, NodeFilter.SHOW_TEXT), nodes = [], n;
+    while ((n = walker.nextNode())) nodes.push({ node: n, text: n.nodeValue });
+    pre.style.height = pre.offsetHeight + 'px';
+    nodes.forEach(function (x) { x.node.nodeValue = ''; });
+    pre.classList.add('is-typing');
+    var i = 0, c = 0;
+    (function type() {
+      if (i >= nodes.length) { pre.classList.remove('is-typing'); pre.style.height = ''; return; }
+      var x = nodes[i];
+      c = Math.min(x.text.length, c + 1);
+      x.node.nodeValue = x.text.slice(0, c);
+      if (c >= x.text.length) { i++; c = 0; }
+      setTimeout(type, 20);
+    })();
+  }
 
   /* ---------------- Projects: filter, case study modal ---------------- */
   function initProjects() {
@@ -499,9 +591,11 @@
     initReveal();
     initScrollChrome();
     initTyped();
+    initNetwork();
     initCounters();
     initProjects();
     initLive();
+    initCodeCard();
     initTracking();
     initAssistant();
   }

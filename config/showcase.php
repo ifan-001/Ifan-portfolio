@@ -67,7 +67,7 @@ return [
             'type' => 'News CMS · Web + Mobile App',
             'status' => 'APPIFLY product · Live',
             'year' => '2026',
-            'accent' => '#B91C1C',
+            'accent' => '#0D9488',
             'icon' => 'news',
             'role' => 'Developer on the APPIFLY BD LIMITED product team',
             'summary' => 'A complete newsroom product: an admin panel for reporters, editors and admins, a server-rendered public website and a Flutter mobile app, built to be sold as a white-label script.',

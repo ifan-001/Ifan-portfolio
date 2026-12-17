@@ -2,7 +2,6 @@
 <section class="section section-alt pc-contact" id="contact">
     <div class="container">
         <div class="pp-section-head reveal">
-            <span class="pp-eyebrow"><span class="pp-eyebrow-line"></span>Contact</span>
             <h2 class="pp-title">{{ $t['contact_title'] ?? "Let's build something together" }}</h2>
             <p class="pp-lead">{{ $t['contact_lead'] ?? '' }}</p>
         </div>

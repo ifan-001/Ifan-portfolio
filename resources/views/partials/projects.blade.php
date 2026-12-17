@@ -85,22 +85,14 @@
                     </button>
 
                     <div class="pj-text">
-                        @if(!empty($s['type']))<span class="pj-kind">{{ str_replace(' · ', ', ', $s['type']) }}</span>@endif
+                        @if($isFeatured && !empty($s['status']))<span class="pj-status {{ !empty($p['live_url']) ? 'is-online' : '' }}">{{ str_replace(' · ', ', ', $s['status']) }}</span>@endif
                         <h3 class="pj-name">{{ $name }}</h3>
+                        @if(!empty($s['type']))<span class="pj-kind">{{ str_replace(' · ', ', ', $s['type']) }}</span>@endif
                         <p class="pj-line">{{ $line }}</p>
-                        @if($isFeatured && isset($flows[$p['slug']]))
-                            <ol class="pj-flow" aria-label="How {{ $name }} works">
-                                @foreach($flows[$p['slug']] as $n => $step)
-                                    <li style="--n: {{ $n }}">@if(!$loop->last)<i aria-hidden="true"></i>@endif {{ $step }}</li>
-                                @endforeach
-                            </ol>
-                        @endif
-                        @if($isFeatured && !empty($s['stats']))
-                            <dl class="pj-figures">
-                                @foreach(array_slice($s['stats'], 0, 3) as $st)
-                                    <div><dt>{{ $st['label'] }}</dt><dd>{{ $st['value'] }}</dd></div>
-                                @endforeach
-                            </dl>
+                        @if($isFeatured && !empty($s['features']))
+                            <ul class="pj-points">
+                                @foreach(array_slice($s['features'], 0, 4) as $f)<li>{{ $f['title'] }}</li>@endforeach
+                            </ul>
                         @endif
                         @if($tech)<p class="pj-tech">{{ implode(', ', $tech) }}</p>@endif
                         @if($isFeatured)
@@ -109,6 +101,23 @@
                     </div>
                     @if(!$isFeatured)
                         @include('partials.project-links')
+                    @elseif(isset($flows[$p['slug']]) || !empty($s['stats']))
+                        <div class="pj-foot">
+                            @if(isset($flows[$p['slug']]))
+                                <ol class="pj-flow" aria-label="How {{ $name }} works">
+                                    @foreach($flows[$p['slug']] as $n => $step)
+                                        <li style="--n: {{ $n }}">@if(!$loop->last)<i aria-hidden="true"></i>@endif {{ $step }}</li>
+                                    @endforeach
+                                </ol>
+                            @endif
+                            @if(!empty($s['stats']))
+                                <dl class="pj-figures">
+                                    @foreach(array_slice($s['stats'], 0, 3) as $st)
+                                        <div><dt>{{ $st['label'] }}</dt><dd>{{ $st['value'] }}</dd></div>
+                                    @endforeach
+                                </dl>
+                            @endif
+                        </div>
                     @endif
                 </article>
 

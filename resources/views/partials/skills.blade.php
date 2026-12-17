@@ -57,16 +57,14 @@
 @endphp
 <section class="section ps-skills" id="skills">
     <div class="container">
-        <div class="pp-section-head ps-head-center reveal">
-            <span class="ps-kicker">What I Know</span>
-            <div class="pp-head-row ps-head-row">
-                <h2 class="ps-heading"><span class="ps-grad">My Expertise</span></h2>
+        <div class="pp-section-head reveal">
+            <div class="pp-head-row">
+                <h2 class="pp-title">My Expertise</h2>
                 @auth
                     <button type="button" class="admin-edit-trigger" onclick="openAddSkillModal()" title="Add a new technical competency">+ Add New Skill</button>
                 @endauth
             </div>
-            <span class="ps-underline" aria-hidden="true"></span>
-            <p class="ps-sub">Technologies and practices I use to design, build and ship real products.</p>
+            <p class="pp-lead">Technologies and practices I use to design, build and ship real products.</p>
         </div>
 
         <div class="ps-grid">
