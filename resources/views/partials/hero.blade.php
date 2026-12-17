@@ -5,10 +5,7 @@
     $techCount = collect($portfolio['skill_categories'] ?? [])->sum(fn ($c) => count($c['skills'] ?? []));
 @endphp
 <section class="section hero-section ph-hero" id="hero">
-    <canvas class="ph-net" id="ph-net" aria-hidden="true"></canvas>
     <div class="ph-grid-bg" aria-hidden="true"></div>
-    <div class="ph-glow ph-glow-a" aria-hidden="true"></div>
-    <div class="ph-glow ph-glow-b" aria-hidden="true"></div>
 
     <div class="container">
         <div class="hero-grid ph-layout">
@@ -68,13 +65,6 @@
             </div>
 
             <div class="hero-visual ph-visual reveal" style="--reveal-delay:200ms">
-                <div class="ph-orbit" aria-hidden="true">
-                    <span class="ph-chip" style="--a:0deg">Laravel</span>
-                    <span class="ph-chip" style="--a:72deg">PHP</span>
-                    <span class="ph-chip" style="--a:144deg">Flutter</span>
-                    <span class="ph-chip" style="--a:216deg">AI / CV</span>
-                    <span class="ph-chip" style="--a:288deg">MySQL</span>
-                </div>
                 <div class="portrait-frame ph-frame">
                     <div class="portrait-image-wrapper ph-photo">
                         @auth
@@ -96,17 +86,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="ph-code" aria-hidden="true">
-                    <div class="ph-code-bar"><i></i><i></i><i></i><span>engineer.php</span></div>
-<pre><span class="k">$ifan</span> = <span class="f">new</span> <span class="c">Engineer</span>([
-  <span class="s">'stack'</span> =&gt; [<span class="s">'Laravel'</span>, <span class="s">'Flutter'</span>],
-  <span class="s">'focus'</span> =&gt; <span class="s">'clean, real-world SaaS'</span>,
-  <span class="s">'learning'</span> =&gt; <span class="s">'AI &amp; vision'</span>,
-]);
-<span class="k">$ifan</span>-&gt;<span class="f">ship</span>(); <span class="m">// ✓ deployed</span></pre>
-                </div>
             </div>
         </div>
     </div>
-    <a href="#about" class="ph-scroll" aria-label="Scroll to About section"><span></span></a>
 </section>

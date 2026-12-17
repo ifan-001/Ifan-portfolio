@@ -1,61 +1,114 @@
 @php
-    $catIcons = [
-        'backend' => '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
-        'mobile' => '<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
-        'database' => '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/>',
-        'language' => '<path d="M4 17l6-6-6-6"/><line x1="12" y1="19" x2="20" y2="19"/>',
-        'integration' => '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
-        'tools' => '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
-        'practice' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
-        'ai' => '<circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/>',
+    // Display level (%) for each skill. An admin-set proficiency (anything other than the untouched default of 85)
+    // always wins; otherwise this curated level is shown. Edit levels from Admin → Skills.
+    $levels = [
+        'php' => 90, 'laravel' => 88, 'javascript' => 75, 'blade templates' => 88, 'html5 & css3' => 85,
+        'rest api development' => 85, 'web application workflows' => 82,
+        'flutter' => 72, 'dart' => 70, 'react native' => 55, 'expo' => 50, 'expo router' => 45,
+        'mysql' => 86, 'sqlite' => 78, 'mongodb' => 60,
+        'python' => 65, 'c / c++' => 65, 'java' => 55, 'sql' => 84,
+        'agora video calling rtc' => 75, 'sms gateway (sms_net_bd)' => 80, 'cloudinary api' => 60, 'qr code generation (endroid)' => 78,
+        'git & github' => 86, 'vs code' => 90, 'xampp & apache' => 80, 'postman' => 80,
+        'authentication & authorization' => 85, 'database-driven workflows' => 88, 'form validation & sanitization' => 84,
+        'application testing & debugging' => 82, 'ui implementation' => 78,
     ];
-    $pickIcon = function ($title) use ($catIcons) {
-        $t = strtolower($title);
-        foreach (['mobile' => 'mobile', 'data' => 'database', 'language' => 'language', 'integration' => 'integration', 'api' => 'integration', 'tool' => 'tools', 'practice' => 'practice', 'ai' => 'ai', 'vision' => 'ai'] as $needle => $key) {
-            if (str_contains($t, $needle)) return $catIcons[$key];
-        }
-        return $catIcons['backend'];
+
+    // Logo slug (simpleicons.org) + optional colour for logos that are too dark on the dark theme.
+    $logos = [
+        'php' => ['php'], 'laravel' => ['laravel'], 'blade templates' => ['laravel'], 'javascript' => ['javascript'],
+        'html5 & css3' => ['html5'], 'flutter' => ['flutter'], 'dart' => ['dart'], 'react native' => ['react'],
+        'expo' => ['expo', '9CA3AF'], 'expo router' => ['expo', '9CA3AF'], 'mysql' => ['mysql'], 'sqlite' => ['sqlite'],
+        'mongodb' => ['mongodb'], 'python' => ['python'], 'c / c++' => ['cplusplus'], 'java' => ['openjdk', 'F89820'],
+        'git & github' => ['github', '9CA3AF'], 'postman' => ['postman'], 'xampp & apache' => ['xampp'],
+        'cloudinary api' => ['cloudinary'], 'agora video calling rtc' => ['agora'],
+    ];
+    // Short labels for the "Tech I Work With" strip.
+    $short = ['html5 & css3' => 'HTML & CSS', 'git & github' => 'Git & GitHub', 'xampp & apache' => 'XAMPP', 'c / c++' => 'C / C++', 'agora video calling rtc' => 'Agora RTC', 'cloudinary api' => 'Cloudinary', 'blade templates' => 'Blade'];
+
+    $accents = ['#38BDF8', '#A78BFA', '#34D399', '#FBBF24', '#F472B6', '#22D3EE', '#FB923C', '#818CF8'];
+
+    $levelOf = function ($s) use ($levels) {
+        $key = strtolower($s['name']);
+        $p = (int) ($s['proficiency'] ?? 85);
+        if ($p !== 85) return max(5, min(100, $p));
+        return $levels[$key] ?? 85;
     };
+    $iconOf = function ($name, $accent) use ($logos) {
+        $key = strtolower($name);
+        $mono = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', mb_substr($name, 0, 2)));
+        $mono = e($mono ?: '•');
+        if (isset($logos[$key])) {
+            $url = 'https://cdn.simpleicons.org/' . $logos[$key][0] . (isset($logos[$key][1]) ? '/' . $logos[$key][1] : '');
+            return '<img src="' . $url . '" alt="" loading="lazy" width="22" height="22" onerror="this.replaceWith(Object.assign(document.createElement(\'b\'),{textContent:\'' . $mono . '\'}))">';
+        }
+        return '<b>' . $mono . '</b>';
+    };
+
+    // Technologies for the marquee: every skill that has a logo, de-duplicated by logo.
+    $strip = [];
+    foreach ($portfolio['skill_categories'] as $cat) {
+        foreach ($cat['skills'] as $s) {
+            $k = strtolower($s['name']);
+            if (isset($logos[$k]) && !isset($strip[$logos[$k][0]])) {
+                $strip[$logos[$k][0]] = ['name' => $short[$k] ?? $s['name'], 'icon' => $iconOf($s['name'], null)];
+            }
+        }
+    }
 @endphp
 <section class="section ps-skills" id="skills">
     <div class="container">
-        <div class="pp-section-head reveal">
-            <span class="pp-eyebrow"><span class="pp-eyebrow-line"></span>Tech Stack</span>
-            <div class="pp-head-row">
-                <h2 class="pp-title">{{ $portfolio['texts']['skills_title'] ?? 'Skills & engineering practice' }}</h2>
+        <div class="pp-section-head ps-head-center reveal">
+            <span class="ps-kicker">What I Know</span>
+            <div class="pp-head-row ps-head-row">
+                <h2 class="ps-heading"><span class="ps-grad">My Expertise</span></h2>
                 @auth
                     <button type="button" class="admin-edit-trigger" onclick="openAddSkillModal()" title="Add a new technical competency">+ Add New Skill</button>
                 @endauth
             </div>
-            <p class="pp-lead">{{ $portfolio['texts']['skills_lead'] ?? '' }}</p>
+            <span class="ps-underline" aria-hidden="true"></span>
+            <p class="ps-sub">Technologies and practices I use to design, build and ship real products.</p>
         </div>
 
         <div class="ps-grid">
             @foreach($portfolio['skill_categories'] as $ci => $cat)
-                <div class="ps-card reveal" style="--reveal-delay: {{ ($ci % 3) * 70 }}ms">
-                    <div class="ps-head">
-                        <span class="ps-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $pickIcon($cat['title']) !!}</svg></span>
-                        <h3 class="ps-title">{{ $cat['title'] }}</h3>
-                        <span class="ps-count">{{ count($cat['skills']) }}</span>
-                    </div>
-                    <ul class="ps-chips">
+                @php $accent = $accents[$ci % count($accents)]; @endphp
+                <div class="ps-card reveal" style="--accent: {{ $accent }}; --reveal-delay: {{ ($ci % 2) * 80 }}ms">
+                    <h3 class="ps-cat"><span class="ps-dot" aria-hidden="true"></span>{{ $cat['title'] }}</h3>
+                    <ul class="ps-rows">
                         @foreach($cat['skills'] as $s)
-                            @php
-                                $ctx = strtolower($s['context'] ?? '');
-                                $isPro = str_contains($ctx, 'professional') || str_contains($ctx, 'production') || str_contains($ctx, 'primary');
-                            @endphp
-                            <li class="ps-chip {{ $isPro ? 'is-pro' : '' }}" @if(!empty($s['context']) && $s['context'] !== $cat['title']) title="{{ $s['context'] }}" @endif>
-                                <span>{{ $s['name'] }}</span>
+                            @php $lvl = $levelOf($s); @endphp
+                            <li class="ps-row" @if(!empty($s['context']) && $s['context'] !== $cat['title']) title="{{ $s['context'] }}" @endif>
+                                <span class="ps-ico">{!! $iconOf($s['name'], $accent) !!}</span>
+                                <span class="ps-name">{{ $s['name'] }}</span>
                                 @auth
                                     @if(!empty($s['id']))
                                         <button type="button" class="admin-btn-mini" onclick="openEditSkillModal({{ $s['id'] }}, @js($s['name']), @js($cat['title']), {{ $s['proficiency'] ?? 85 }})" title="Edit or delete skill">✎</button>
                                     @endif
                                 @endauth
+                                <span class="ps-pct">{{ $lvl }}%</span>
+                                <span class="ps-bar" role="progressbar" aria-valuenow="{{ $lvl }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ $s['name'] }}"><span class="ps-fill" style="--lvl: {{ $lvl }}%"></span></span>
                             </li>
                         @endforeach
                     </ul>
                 </div>
             @endforeach
         </div>
+
+        @if(count($strip))
+            <div class="ps-tech reveal">
+                <p class="ps-tech-title">Tech I Work With</p>
+                <div class="ps-marquee">
+                    <div class="ps-track">
+                        @foreach([0, 1] as $copy)
+                            <ul class="ps-set" @if($copy) aria-hidden="true" @endif>
+                                @foreach($strip as $t)
+                                    <li class="ps-tile"><span class="ps-tile-ico">{!! $t['icon'] !!}</span><span class="ps-tile-name">{{ $t['name'] }}</span></li>
+                                @endforeach
+                            </ul>
+                        @endforeach
+                    </div>
+                </div>
+            </div>
+        @endif
     </div>
 </section>

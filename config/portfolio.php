@@ -246,7 +246,7 @@ return [
                 'Coin wallet with an append-only ledger, a coin store, badges, streaks and daily, weekly and all-time leaderboards',
                 '117-endpoint REST API with OpenAPI documentation for the Flutter app',
                 'Admin panel with roles and permissions, mandatory 2-step sign-in and a question bank with CSV/XLSX import',
-                '12 interface languages, PWA install and 143 automated test files',
+                '12 interface languages, PWA install and 147 automated test files',
             ],
             'contribution_details' => [
                 'Building the Laravel 13 backend, admin panel and REST API that the Flutter app uses.',

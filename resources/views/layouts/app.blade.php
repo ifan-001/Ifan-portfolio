@@ -33,10 +33,12 @@
     {{-- Typography Preconnect --}}
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
 
     {{-- Early Theme Initialization to Prevent FOUC --}}
     <script>
+        // Marks that scripts run. Without it every section simply stays visible.
+        document.documentElement.classList.add('js');
         (function() {
             try {
                 const savedTheme = localStorage.getItem('portfolio-theme') || 'dark';
@@ -54,6 +56,8 @@
     <link rel="stylesheet" href="{{ asset('css/premium.css') }}?v={{ filemtime(public_path('css/premium.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/premium-sections.css') }}?v={{ filemtime(public_path('css/premium-sections.css')) }}">
     <link rel="stylesheet" href="{{ asset('css/premium-light.css') }}?v={{ filemtime(public_path('css/premium-light.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/projects.css') }}?v={{ filemtime(public_path('css/projects.css')) }}">
+    <link rel="stylesheet" href="{{ asset('css/theme.css') }}?v={{ filemtime(public_path('css/theme.css')) }}">
 
     {{-- Schema.org JSON-LD Structured Data --}}
     <script type="application/ld+json">
@@ -101,7 +105,7 @@
 
     {{-- Portfolio Client Script --}}
     <script src="{{ asset('js/portfolio.js') }}?v={{ filemtime(public_path('js/portfolio.js')) }}"></script>
-    <script src="{{ asset('js/premium.js') }}?v={{ filemtime(public_path('js/premium.js')) }}" defer></script>
+    <script src="{{ asset('js/premium.js') }}?v={{ filemtime(public_path('js/premium.js')) }}" defer onerror="document.documentElement.classList.remove('js')"></script>
     @stack('scripts')
 
     @auth

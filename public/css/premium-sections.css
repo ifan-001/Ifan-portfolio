@@ -153,7 +153,6 @@
   .pf-built { margin-left: 0; }
 }
 
-@media (max-width: 640px) { .ph-chip:nth-child(n+4) { display: none; } }
 
 /* ======================= Two bubbles: AI + live chat ======================= */
 .pw-ai { position: fixed; right: 24px; bottom: 100px; z-index: 998; }

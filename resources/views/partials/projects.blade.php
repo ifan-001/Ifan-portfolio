@@ -2,22 +2,27 @@
     $projects = collect($portfolio['projects'])->values();
     $catLabels = ['professional' => 'Professional', 'web' => 'Web', 'mobile' => 'Mobile', 'desktop' => 'Desktop', 'ai' => 'AI & Vision'];
     $counts = $projects->groupBy('category')->map->count();
-    $icons = [
-        'qr' => '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/>',
-        'news' => '<path d="M4 4h13a2 2 0 0 1 2 2v13a1 1 0 0 0 2 0V8"/><path d="M4 4v15a2 2 0 0 0 2 2h14"/><path d="M8 8h7M8 12h7M8 16h4"/>',
-        'users' => '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
-        'shield' => '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
-        'code' => '<polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>',
-        'brain' => '<path d="M9.5 2A2.5 2.5 0 0 1 12 4.5v15a2.5 2.5 0 0 1-4.96.44 2.5 2.5 0 0 1-2.96-3.08 3 3 0 0 1-.34-5.58 2.5 2.5 0 0 1 1.32-4.24A2.5 2.5 0 0 1 9.5 2z"/><path d="M14.5 2A2.5 2.5 0 0 0 12 4.5v15a2.5 2.5 0 0 0 4.96.44 2.5 2.5 0 0 0 2.96-3.08 3 3 0 0 0 .34-5.58 2.5 2.5 0 0 0-1.32-4.24A2.5 2.5 0 0 0 14.5 2z"/>',
-        'cart' => '<circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>',
-        'phone' => '<rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12.01" y2="18"/>',
-        'building' => '<rect x="4" y="2" width="16" height="20" rx="2"/><path d="M9 22v-4h6v4M8 6h.01M16 6h.01M12 6h.01M12 10h.01M12 14h.01M16 10h.01M16 14h.01M8 10h.01M8 14h.01"/>',
+    // Real order of events in each featured product, drawn as a live pipeline.
+    $flows = [
+        'doctor-qr' => ['Scan QR', 'Pick a slot', 'Pay', 'Video consult', 'Prescription'],
+        'newsifly' => ['Write', 'AI assist', 'Edit', 'Publish', 'App alert'],
+        'quizifly' => ['Join battle', 'Connect live', 'Answer', 'Score', 'Win coins'],
     ];
+    // Featured work first, then the index, keeping the admin's order inside each group.
+    $projects = $projects->sortByDesc(fn ($p) => (int) ($p['featured'] ?? false))->values();
+    $featuredNo = 0;
+    // Product screens for the moving strip: web and app shots of the featured work, mixed so neighbours differ.
+    $reel = $projects->filter(fn ($p) => !empty($p['featured']))
+        ->map(fn ($p) => collect($p['showcase']['gallery'] ?? [])->slice(1, 3)->map(fn ($g) => $g + ['phone' => false])
+            ->zip(collect($p['showcase']['mobile_gallery'] ?? [])->slice(1, 3)->map(fn ($g) => $g + ['phone' => true]))
+            ->flatten(1)->filter()->map(fn ($g) => $g + ['slug' => $p['slug'], 'name' => $p['showcase']['name'] ?? $p['title']])->values())
+        ->values();
+    $reel = collect(range(0, 5))->flatMap(fn ($i) => $reel->map(fn ($set) => $set[$i] ?? null))->filter()->values();
+    $reelShown = false;
 @endphp
 <section class="section pp-projects" id="projects">
     <div class="container">
         <div class="pp-section-head reveal">
-            <span class="pp-eyebrow"><span class="pp-eyebrow-line"></span>Selected Work</span>
             <div class="pp-head-row">
                 <h2 class="pp-title">{{ $portfolio['texts']['projects_title'] ?? "Projects I've engineered" }}</h2>
                 @auth
@@ -27,7 +32,7 @@
             <p class="pp-lead">{{ $portfolio['texts']['projects_lead'] ?? '' }}</p>
         </div>
 
-        <div class="pp-filters reveal" role="tablist" aria-label="Project categories">
+        <div class="pj-tabs" role="tablist" aria-label="Project categories">
             <button class="pp-filter active" data-pp-filter="all" role="tab" aria-selected="true">All <span>{{ $projects->count() }}</span></button>
             @foreach($catLabels as $key => $label)
                 @if(($counts[$key] ?? 0) > 0)
@@ -36,71 +41,75 @@
             @endforeach
         </div>
 
-        <div class="pp-grid">
+        <div class="pj-list">
             @foreach($projects as $i => $p)
                 @php
                     $s = $p['showcase'] ?? [];
                     $accent = $s['accent'] ?? '#3B82F6';
-                    $cover = $p['thumbnail'] ?? ($s['gallery'][0]['src'] ?? null);
-                    $isFeatured = $p['featured'] ?? false;
                     $name = $s['name'] ?? $p['title'];
-                    $icon = $icons[$s['icon'] ?? 'code'] ?? $icons['code'];
-                    $isCompact = !$isFeatured && (str_contains(strtolower($s['status'] ?? ''), 'academic') || str_contains(strtolower($s['status'] ?? ''), 'capstone'));
-                    $cardTagline = (!empty($s['tagline']) && !$isCompact) ? $s['tagline'] : \Illuminate\Support\Str::limit($p['summary'] ?? '', 120);
+                    $isFeatured = (bool) ($p['featured'] ?? false);
+                    $screens = array_column(array_slice($s['gallery'] ?? [], 0, 3), 'src');
+                    if (!$screens && !empty($p['thumbnail'])) $screens = [$p['thumbnail']];
+                    $phones = array_column(array_slice($s['mobile_gallery'] ?? [], 0, 3), 'src');
+                    $isAcademic = (bool) preg_match('/academic|capstone/i', $s['status'] ?? '');
+                    $line = !empty($s['tagline']) && !$isAcademic ? $s['tagline'] : \Illuminate\Support\Str::words($p['summary'] ?? '', 20);
+                    $tech = array_slice($s['tech'] ?? ($p['tech_stack'] ?? []), 0, $isFeatured ? 7 : 4);
+                    $flipped = $isFeatured && ($featuredNo++ % 2 === 1);
                 @endphp
-                <article class="pp-card {{ $isFeatured ? 'is-featured' : '' }} {{ $isCompact ? 'is-compact' : '' }} reveal" data-pp-cat="{{ $p['category'] }}" id="project-{{ $p['slug'] }}" style="--pp-accent: {{ $accent }}; --reveal-delay: {{ min($i, 6) * 60 }}ms">
-                    <button type="button" class="pp-media" data-pp-open="{{ $p['slug'] }}" aria-label="Open {{ $name }} case study">
-                        @if($cover)
-                            <span class="pp-browser" aria-hidden="true"><i></i><i></i><i></i></span>
-                            <img src="{{ asset(ltrim($cover, '/')) }}" alt="{{ $name }} screenshot" loading="lazy" decoding="async">
-                        @else
-                            <span class="pp-art" aria-hidden="true">
-                                <span class="pp-art-grid"></span>
-                                <svg width="54" height="54" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">{!! $icon !!}</svg>
-                            </span>
-                        @endif
-                        <span class="pp-media-cta">View case study <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg></span>
-                    </button>
-
-                    <div class="pp-body">
-                        <div class="pp-meta">
-                            <span class="pp-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $icon !!}</svg></span>
-                            <span class="pp-type">{{ $s['type'] ?? '' }}</span>
-                            @if($isFeatured)<span class="pp-badge">Featured</span>@endif
-                        </div>
-                        <h3 class="pp-name">{{ $name }}</h3>
-                        <p class="pp-tagline">{{ $cardTagline }}</p>
-
-                        @if($isFeatured && !empty($s['stats']))
-                            <div class="pp-stats">
-                                @foreach(array_slice($s['stats'], 0, 4) as $st)
-                                    <div><strong>{{ $st['value'] }}</strong><span>{{ $st['label'] }}</span></div>
-                                @endforeach
-                            </div>
-                        @endif
-
-                        <div class="pp-tags">
-                            @foreach(array_slice($s['tech'] ?? ($p['tech_stack'] ?? []), 0, $isFeatured ? 7 : ($isCompact ? 3 : 4)) as $t)
-                                <span>{{ $t }}</span>
+                @if(!$isFeatured && !$reelShown && $reel->count() >= 6)
+                    @php $reelShown = true; @endphp
+                    <div class="pj-reel" data-live data-pj-reel>
+                        <div class="pj-reel-track">
+                            @foreach([0, 1] as $copy)
+                                <div class="pj-reel-set" @if($copy) aria-hidden="true" @endif>
+                                    @foreach($reel as $g)
+                                        <button type="button" class="pj-shot {{ $g['phone'] ? 'is-phone' : '' }}" data-pp-open="{{ $g['slug'] }}" @if($copy) tabindex="-1" @endif aria-label="{{ $g['name'] }}: {{ $g['caption'] ?? 'screenshot' }}"><img src="{{ asset(ltrim($g['src'], '/')) }}" alt="" loading="lazy" decoding="async"></button>
+                                    @endforeach
+                                </div>
                             @endforeach
                         </div>
-
-                        <div class="pp-actions">
-                            <button type="button" class="pp-btn pp-btn-primary" data-pp-open="{{ $p['slug'] }}">Case study</button>
-                            @if(!empty($p['live_url']))
-                                <a href="{{ $p['live_url'] }}" target="_blank" rel="noopener noreferrer" class="pp-btn" data-track-project="{{ $p['slug'] }}" data-track-type="demo">Live <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 17L17 7M7 7h10v10"/></svg></a>
-                            @endif
-                            @if(!empty($p['repo_url']))
-                                <a href="{{ $p['repo_url'] }}" target="_blank" rel="noopener noreferrer" class="pp-btn" data-track-project="{{ $p['slug'] }}" data-track-type="github">GitHub</a>
-                            @endif
-                            @if(!empty($s['status']))<span class="pp-status">{{ $s['status'] }}</span>@endif
-                            @auth
-                                @if(!empty($p['db_id']))
-                                    <a class="admin-edit-trigger" href="{{ route('admin.projects.edit', $p['db_id']) }}" title="Edit text, screenshots and features">✎ Edit project</a>
-                                @endif
-                            @endauth
-                        </div>
                     </div>
+                @endif
+                <article class="pj {{ $isFeatured ? 'pj-feature' : 'pj-row' }} {{ $flipped ? 'is-flipped' : '' }}" data-live data-pp-cat="{{ $p['category'] }}" id="project-{{ $p['slug'] }}" style="--pp-accent: {{ $accent }}">
+                    <button type="button" class="{{ $isFeatured ? 'pj-stage' : 'pj-thumb' }}" data-pp-open="{{ $p['slug'] }}" aria-label="Open {{ $name }} case study">
+                        @if($isFeatured && $screens)
+                            <span class="pj-screen"><span data-cycle>@foreach($screens as $k => $src)<img class="{{ $k === 0 ? 'is-on' : '' }}" src="{{ asset(ltrim($src, '/')) }}" alt="" loading="lazy" decoding="async">@endforeach</span></span>
+                            @if($phones)
+                                <span class="pj-phone"><span data-cycle>@foreach($phones as $k => $src)<img class="{{ $k === 0 ? 'is-on' : '' }}" src="{{ asset(ltrim($src, '/')) }}" alt="" loading="lazy" decoding="async">@endforeach</span></span>
+                            @endif
+                        @elseif($screens)
+                            <img src="{{ asset(ltrim($screens[0], '/')) }}" alt="" loading="lazy" decoding="async">
+                        @else
+                            @include('partials.project-scene', ['scene' => $p['slug']])
+                        @endif
+                    </button>
+
+                    <div class="pj-text">
+                        @if(!empty($s['type']))<span class="pj-kind">{{ str_replace(' · ', ', ', $s['type']) }}</span>@endif
+                        <h3 class="pj-name">{{ $name }}</h3>
+                        <p class="pj-line">{{ $line }}</p>
+                        @if($isFeatured && isset($flows[$p['slug']]))
+                            <ol class="pj-flow" aria-label="How {{ $name }} works">
+                                @foreach($flows[$p['slug']] as $n => $step)
+                                    <li style="--n: {{ $n }}">@if(!$loop->last)<i aria-hidden="true"></i>@endif {{ $step }}</li>
+                                @endforeach
+                            </ol>
+                        @endif
+                        @if($isFeatured && !empty($s['stats']))
+                            <dl class="pj-figures">
+                                @foreach(array_slice($s['stats'], 0, 3) as $st)
+                                    <div><dt>{{ $st['label'] }}</dt><dd>{{ $st['value'] }}</dd></div>
+                                @endforeach
+                            </dl>
+                        @endif
+                        @if($tech)<p class="pj-tech">{{ implode(', ', $tech) }}</p>@endif
+                        @if($isFeatured)
+                            @include('partials.project-links')
+                        @endif
+                    </div>
+                    @if(!$isFeatured)
+                        @include('partials.project-links')
+                    @endif
                 </article>
 
                 {{-- Case study content, opened in the modal --}}

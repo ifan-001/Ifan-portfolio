@@ -78,79 +78,6 @@
     setTimeout(tick, 2200);
   }
 
-  /* ---------------- Hero particle network ---------------- */
-  function initNetwork() {
-    var canvas = $('#ph-net');
-    if (!canvas || reduceMotion || !canvas.getContext) return;
-    var ctx = canvas.getContext('2d');
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
-    var pts = [], w = 0, h = 0, running = true, raf = null;
-    var mouse = { x: -9999, y: -9999 };
-
-    function resize() {
-      var r = canvas.getBoundingClientRect();
-      w = r.width; h = r.height;
-      canvas.width = w * dpr; canvas.height = h * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      var count = Math.min(70, Math.floor((w * h) / 16000));
-      pts = [];
-      for (var i = 0; i < count; i++) {
-        pts.push({ x: Math.random() * w, y: Math.random() * h, vx: (Math.random() - 0.5) * 0.35, vy: (Math.random() - 0.5) * 0.35 });
-      }
-    }
-    function color(a) {
-      var bright = document.documentElement.getAttribute('data-theme') === 'bright';
-      return bright ? 'rgba(37, 99, 235,' + a + ')' : 'rgba(96, 165, 250,' + a + ')';
-    }
-    function frame() {
-      if (!running) return;
-      ctx.clearRect(0, 0, w, h);
-      for (var i = 0; i < pts.length; i++) {
-        var p = pts[i];
-        p.x += p.vx; p.y += p.vy;
-        if (p.x < 0 || p.x > w) p.vx *= -1;
-        if (p.y < 0 || p.y > h) p.vy *= -1;
-        for (var j = i + 1; j < pts.length; j++) {
-          var q = pts[j], dx = p.x - q.x, dy = p.y - q.y, d = dx * dx + dy * dy;
-          if (d < 15000) {
-            ctx.strokeStyle = color(0.18 * (1 - d / 15000));
-            ctx.lineWidth = 1;
-            ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
-          }
-        }
-        var mdx = p.x - mouse.x, mdy = p.y - mouse.y, md = mdx * mdx + mdy * mdy;
-        if (md < 22000) {
-          ctx.strokeStyle = color(0.35 * (1 - md / 22000));
-          ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(mouse.x, mouse.y); ctx.stroke();
-        }
-        ctx.fillStyle = color(0.55);
-        ctx.beginPath(); ctx.arc(p.x, p.y, 1.4, 0, Math.PI * 2); ctx.fill();
-      }
-      raf = requestAnimationFrame(frame);
-    }
-    resize();
-    window.addEventListener('resize', resize);
-    canvas.parentElement.addEventListener('mousemove', function (e) {
-      var r = canvas.getBoundingClientRect();
-      mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
-    });
-    canvas.parentElement.addEventListener('mouseleave', function () { mouse.x = mouse.y = -9999; });
-    // Pause when hero is off screen or tab hidden
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        running = entries[0].isIntersecting && !document.hidden;
-        if (running && !raf) frame();
-        if (!running && raf) { cancelAnimationFrame(raf); raf = null; }
-      }).observe(canvas);
-    }
-    document.addEventListener('visibilitychange', function () {
-      running = !document.hidden;
-      if (running && !raf) frame();
-      if (!running && raf) { cancelAnimationFrame(raf); raf = null; }
-    });
-    frame();
-  }
-
   /* ---------------- Count-up stats ---------------- */
   function initCounters() {
     var els = $$('[data-count]');
@@ -171,13 +98,42 @@
     els.forEach(function (el) { io.observe(el); });
   }
 
+  /* ---------------- On-screen motion: diagrams, pipelines, screenshots ---------------- */
+  function initLive() {
+    $$('.pe-company').forEach(function (el) { el.setAttribute('data-live', ''); });
+    if (reduceMotion || !('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) { e.target.classList.toggle('is-live', e.isIntersecting); });
+    }, { threshold: 0.15 });
+    $$('[data-live]').forEach(function (el) { io.observe(el); });
+
+    // Featured screens move through their screenshots; pointing at one or focusing it holds the picture.
+    setInterval(function () {
+      if (document.hidden) return;
+      $$('.pj-feature.is-live').forEach(function (f) {
+        if ($('.pj-stage:hover, .pj-stage:focus-visible', f)) return;
+        $$('[data-cycle]', f).forEach(function (box) {
+          var imgs = $$('img', box);
+          if (imgs.length < 2) return;
+          var i = imgs.findIndex(function (m) { return m.classList.contains('is-on'); });
+          var next = imgs[(i + 1) % imgs.length];
+          if (!next.complete || !next.naturalWidth) return;
+          imgs[i].classList.remove('is-on');
+          next.classList.add('is-on');
+        });
+      });
+    }, 4500);
+  }
+
+
   /* ---------------- Projects: filter, case study modal ---------------- */
   function initProjects() {
     var filters = $$('.pp-filter');
-    var cards = $$('.pp-card');
+    var cards = $$('[data-pp-cat]');
     filters.forEach(function (btn) {
       btn.addEventListener('click', function () {
         var f = btn.getAttribute('data-pp-filter');
+        $$('[data-pj-reel]').forEach(function (r) { r.hidden = f !== 'all'; });
         filters.forEach(function (b) { b.classList.toggle('active', b === btn); b.setAttribute('aria-selected', b === btn ? 'true' : 'false'); });
         cards.forEach(function (c) {
           var show = f === 'all' || c.getAttribute('data-pp-cat') === f;
@@ -192,7 +148,10 @@
     if (!modal || !content) return;
     var lastFocus = null;
 
-    function open(slug) {
+    var cleanUrl = function () { return location.pathname + location.search; };
+
+    // fromHistory: the browser's Back/Forward asked for it, so the address is already right.
+    function open(slug, fromHistory) {
       var tpl = document.getElementById('pp-case-' + slug);
       if (!tpl) return;
       lastFocus = document.activeElement;
@@ -205,15 +164,28 @@
       initGallery(content);
       var close = $('.pc-close', modal);
       if (close) close.focus();
-      if (history.replaceState) history.replaceState(null, '', '#project-' + slug);
+      if (!fromHistory) {
+        var here = history.state && history.state.pcCase;
+        history[here ? 'replaceState' : 'pushState']({ pcCase: slug }, '', '#project-' + slug);
+      }
     }
+    // Closing steps back over the entry that opening added, so no address is left that would reopen the case study.
     function closeModal() {
+      if (history.state && history.state.pcCase) history.back();
+      else hideModal();
+    }
+    function hideModal() {
+      if (!modal.classList.contains('is-open')) return;
       modal.classList.remove('is-open');
       modal.setAttribute('aria-hidden', 'true');
       document.body.classList.remove('pc-locked');
       content.innerHTML = '';
-      if (lastFocus) lastFocus.focus();
+      if (lastFocus) lastFocus.focus({ preventScroll: true });
     }
+    window.addEventListener('popstate', function (e) {
+      if (e.state && e.state.pcCase) open(e.state.pcCase, true);
+      else hideModal();
+    });
     document.addEventListener('click', function (e) {
       var opener = e.target.closest('[data-pp-open]');
       if (opener) { e.preventDefault(); open(opener.getAttribute('data-pp-open')); return; }
@@ -225,10 +197,13 @@
       if (e.key === 'ArrowRight') stepGallery(1);
       if (e.key === 'ArrowLeft') stepGallery(-1);
     });
-    // Deep link: /#project-doctor-qr opens the case study
+    // A shared link (/#project-doctor-qr) opens the case study. Coming back to the page or reloading it does not.
     var m = location.hash.match(/^#project-([a-z0-9-]+)$/);
-    if (m && document.getElementById('pp-case-' + m[1])) {
-      setTimeout(function () { open(m[1]); }, 400);
+    if (m) {
+      var nav = performance.getEntriesByType && performance.getEntriesByType('navigation')[0];
+      var fresh = !nav || nav.type === 'navigate';
+      history.replaceState(null, '', cleanUrl());
+      if (fresh && document.getElementById('pp-case-' + m[1])) setTimeout(function () { open(m[1]); }, 400);
     }
     window.__ppOpenProject = open;
   }
@@ -524,9 +499,9 @@
     initReveal();
     initScrollChrome();
     initTyped();
-    initNetwork();
     initCounters();
     initProjects();
+    initLive();
     initTracking();
     initAssistant();
   }
